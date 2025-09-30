@@ -1,0 +1,44 @@
+﻿@page "/preorders"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using KingStoreApp.Models
+@using KingStoreApp.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="preorders/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Preorders">
+    <PropertyColumn Property="preorders => preorders.Title" />
+    <PropertyColumn Property="preorders => preorders.Memory" />
+    <PropertyColumn Property="preorders => preorders.Color" />
+    <PropertyColumn Property="preorders => preorders.Price" />
+    <PropertyColumn Property="preorders => preorders.WhereFrom" />
+    <PropertyColumn Property="preorders => preorders.Where" />
+    <PropertyColumn Property="preorders => preorders.ReleaseDate" />
+    <PropertyColumn Property="preorders => preorders.ArrivalDate" />
+    <PropertyColumn Property="preorders => preorders.LineCode" />
+
+    <TemplateColumn Context="preorders">
+        <a href="@($"preorders/edit?id={preorders.Id}")">Edit</a> |
+        <a href="@($"preorders/details?id={preorders.Id}")">Details</a> |
+        <a href="@($"preorders/delete?id={preorders.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private KingStoreAppContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

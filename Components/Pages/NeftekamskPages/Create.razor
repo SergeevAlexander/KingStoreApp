@@ -1,0 +1,79 @@
+﻿@page "/neftekamsks/create"
+@using Microsoft.EntityFrameworkCore
+@using KingStoreApp.Models
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Neftekamsk</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Neftekamsk" OnValidSubmit="AddNeftekamsk" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="title" class="form-label">Title:</label> 
+                <InputText id="title" @bind-Value="Neftekamsk.Title" class="form-control" /> 
+                <ValidationMessage For="() => Neftekamsk.Title" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="memory" class="form-label">Memory:</label> 
+                <InputText id="memory" @bind-Value="Neftekamsk.Memory" class="form-control" /> 
+                <ValidationMessage For="() => Neftekamsk.Memory" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="color" class="form-label">Color:</label> 
+                <InputText id="color" @bind-Value="Neftekamsk.Color" class="form-control" /> 
+                <ValidationMessage For="() => Neftekamsk.Color" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="price" class="form-label">Price:</label> 
+                <InputNumber id="price" @bind-Value="Neftekamsk.Price" class="form-control" /> 
+                <ValidationMessage For="() => Neftekamsk.Price" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="sold" class="form-label">Sold:</label> 
+                <InputCheckbox id="sold" @bind-Value="Neftekamsk.Sold" class="form-check-input" /> 
+                <ValidationMessage For="() => Neftekamsk.Sold" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="releasedate" class="form-label">ReleaseDate:</label> 
+                <InputDate id="releasedate" @bind-Value="Neftekamsk.ReleaseDate" class="form-control" /> 
+                <ValidationMessage For="() => Neftekamsk.ReleaseDate" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="solddate" class="form-label">SoldDate:</label> 
+                <InputDate id="solddate" @bind-Value="Neftekamsk.SoldDate" class="form-control" /> 
+                <ValidationMessage For="() => Neftekamsk.SoldDate" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="linecode" class="form-label">LineCode:</label> 
+                <InputText id="linecode" @bind-Value="Neftekamsk.LineCode" class="form-control" /> 
+                <ValidationMessage For="() => Neftekamsk.LineCode" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/neftekamsks">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Neftekamsk Neftekamsk { get; set; } = new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddNeftekamsk()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Neftekamsk.Add(Neftekamsk);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/neftekamsks");
+    }
+}

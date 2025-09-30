@@ -1,0 +1,131 @@
+﻿@page "/votkinsks/edit"
+@using Microsoft.EntityFrameworkCore
+@using KingStoreApp.Models
+@rendermode InteractiveServer
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Карточка товара</h1>
+
+<h2>Воткинск</h2>
+<hr />
+@if (Votkinsk is null)
+{
+    <p><em>Загрузка...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Votkinsk" OnValidSubmit="UpdateVotkinsk" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Votkinsk.Id" value="@Votkinsk.Id" />
+                <div class="mb-3">
+                    <label for="title" class="form-label">Название:</label>
+                    <InputText id="title" @bind-Value="Votkinsk.Title" class="form-control" />
+                    <ValidationMessage For="() => Votkinsk.Title" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="memory" class="form-label">Память:</label>
+                    <InputText id="memory" @bind-Value="Votkinsk.Memory" class="form-control" />
+                    <ValidationMessage For="() => Votkinsk.Memory" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="color" class="form-label">Цвет:</label>
+                    <InputText id="color" @bind-Value="Votkinsk.Color" class="form-control" />
+                    <ValidationMessage For="() => Votkinsk.Color" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="price" class="form-label">Цена:</label>
+                    <InputNumber id="price" @bind-Value="Votkinsk.Price" class="form-control" />
+                    <ValidationMessage For="() => Votkinsk.Price" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="releasedate" class="form-label">ReleaseDate:</label>
+                    <InputDate id="releasedate" @bind-Value="Votkinsk.ReleaseDate" class="form-control" />
+                    <ValidationMessage For="() => Votkinsk.ReleaseDate" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="sold" class="form-label">Активно:</label>
+                    <InputCheckbox id="sold" @bind-Value="Votkinsk.Sold" class="form-check-input" />
+                    <ValidationMessage For="() => Votkinsk.Sold" class="text-danger" />
+                </div>
+
+                @if (!Votkinsk.Sold) // Условное отображение поля ввода даты
+                {
+                    <div class="mb-3">
+                        <label for="solddate" class="form-label">SoldDate:</label>
+                        <InputDate id="solddate" @bind-Value="Votkinsk.SoldDate" class="form-control" />
+                        <ValidationMessage For="() => Votkinsk.SoldDate" class="text-danger" />
+                    </div>
+                }
+                <div class="mb-3">
+                    <label for="linecode" class="form-label">LineCode</label>
+                    <InputText id="linecode" @bind-Value="Votkinsk.LineCode" class="form-control" />
+                    <ValidationMessage For="() => Votkinsk.LineCode" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/votkinsks">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private Votkinsk? Votkinsk { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Votkinsk ??= await context.Votkinsk.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (Votkinsk is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateVotkinsk()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Votkinsk!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!VotkinskExists(Votkinsk!.Id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/votkinsks");
+    }
+
+    private bool VotkinskExists(int id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Votkinsk.Any(e => e.Id == id);
+    }
+}
+

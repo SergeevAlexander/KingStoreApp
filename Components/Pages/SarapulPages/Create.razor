@@ -1,0 +1,59 @@
+﻿@page "/sarapuls/create"
+@using Microsoft.EntityFrameworkCore
+@using KingStoreApp.Models
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Sarapul</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Sarapul" OnValidSubmit="AddSarapul" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="title" class="form-label">Title:</label> 
+                <InputText id="title" @bind-Value="Sarapul.Title" class="form-control" /> 
+                <ValidationMessage For="() => Sarapul.Title" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="memory" class="form-label">Memory:</label> 
+                <InputText id="memory" @bind-Value="Sarapul.Memory" class="form-control" /> 
+                <ValidationMessage For="() => Sarapul.Memory" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="color" class="form-label">Color:</label> 
+                <InputText id="color" @bind-Value="Sarapul.Color" class="form-control" /> 
+                <ValidationMessage For="() => Sarapul.Color" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="price" class="form-label">Price:</label> 
+                <InputNumber id="price" @bind-Value="Sarapul.Price" class="form-control" /> 
+                <ValidationMessage For="() => Sarapul.Price" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/sarapuls">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Sarapul Sarapul { get; set; } = new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddSarapul()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Sarapul.Add(Sarapul);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/sarapuls");
+    }
+}

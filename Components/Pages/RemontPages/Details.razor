@@ -1,0 +1,60 @@
+﻿@page "/remonts/details"
+@using Microsoft.EntityFrameworkCore
+@using KingStoreApp.Models
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Remont</h2>
+    <hr />
+    @if (remont is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@remont.Title</dd>
+            <dt class="col-sm-2">Memory</dt>
+            <dd class="col-sm-10">@remont.Memory</dd>
+            <dt class="col-sm-2">Color</dt>
+            <dd class="col-sm-10">@remont.Color</dd>
+            <dt class="col-sm-2">Price</dt>
+            <dd class="col-sm-10">@remont.Price</dd>
+            <dt class="col-sm-2">Ready</dt>
+            <dd class="col-sm-10">@remont.Ready</dd>
+            <dt class="col-sm-2">ReleaseRemontDate</dt>
+            <dd class="col-sm-10">@remont.ReleaseRemontDate</dd>
+            <dt class="col-sm-2">LastRemontDate</dt>
+            <dd class="col-sm-10">@remont.LastRemontDate</dd>
+            <dt class="col-sm-2">LineCode</dt>
+            <dd class="col-sm-10">@remont.LineCode</dd>
+        </dl>
+        <div>
+            <a href="@($"/remonts/edit?id={remont.Id}")">Edit</a> |
+            <a href="@($"/remonts")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Remont? remont;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        remont = await context.Remont.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (remont is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

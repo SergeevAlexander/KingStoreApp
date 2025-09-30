@@ -1,0 +1,60 @@
+﻿@page "/durtulis/details"
+@using Microsoft.EntityFrameworkCore
+@using KingStoreApp.Models
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Durtuli</h2>
+    <hr />
+    @if (durtuli is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@durtuli.Title</dd>
+            <dt class="col-sm-2">Memory</dt>
+            <dd class="col-sm-10">@durtuli.Memory</dd>
+            <dt class="col-sm-2">Color</dt>
+            <dd class="col-sm-10">@durtuli.Color</dd>
+            <dt class="col-sm-2">Price</dt>
+            <dd class="col-sm-10">@durtuli.Price</dd>
+            <dt class="col-sm-2">Sold</dt>
+            <dd class="col-sm-10">@durtuli.Sold</dd>
+            <dt class="col-sm-2">ReleaseDate</dt>
+            <dd class="col-sm-10">@durtuli.ReleaseDate</dd>
+            <dt class="col-sm-2">SoldDate</dt>
+            <dd class="col-sm-10">@durtuli.SoldDate</dd>
+            <dt class="col-sm-2">LineCode</dt>
+            <dd class="col-sm-10">@durtuli.LineCode</dd>
+        </dl>
+        <div>
+            <a href="@($"/durtulis/edit?id={durtuli.Id}")">Edit</a> |
+            <a href="@($"/durtulis")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Durtuli? durtuli;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        durtuli = await context.Durtuli.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (durtuli is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

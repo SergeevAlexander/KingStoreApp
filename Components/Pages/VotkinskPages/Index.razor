@@ -1,0 +1,78 @@
+﻿@page "/votkinsks"
+@rendermode InteractiveServer
+
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using KingStoreApp.Models
+@using KingStoreApp.Data
+@using System.Globalization;
+
+@implements IAsyncDisposable
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+
+<PageTitle>Воткинск</PageTitle>
+
+<h1>Список товаров города Воткинск</h1>
+
+<div class="grid-container">
+    <div style="float: left;">
+        <p>
+            <a href="votkinsks/create">Добавить новый товар</a>
+        </p>
+        <input type="search" @bind="titleFilter" @bind:event="oninput" />
+        <div>
+            <input type="checkbox" @bind="soldFilter" />
+            Показать только доступные товары
+        </div>
+    </div>
+
+    <button class="btn btn-primary" style="float: right;">Синхронизировать цены</button>
+    <div style="clear: both;"></div>
+</div>
+
+<QuickGrid Class="table" Items="FilteredVotkinsk" Pagination="pagination">
+    <PropertyColumn Property="votkinsk => votkinsk.Title" Sortable="true" Title="Название" />
+    <PropertyColumn Property="votkinsk => votkinsk.Memory" Title="Память" />
+    <PropertyColumn Property="votkinsk => votkinsk.Color" Title="Цвет" />
+    <PropertyColumn Property="votkinsk => FormatPrice(votkinsk.Price)" Title="Цена" />
+    <PropertyColumn Property="votkinsk => GetSymbol(votkinsk.Sold)" Title="Наличие" />
+    <PropertyColumn Property="votkinsk => votkinsk.ReleaseDate" Title="Дата поступления" />
+    <PropertyColumn Property="votkinsk => votkinsk.SoldDate" Title="Дата продажи" />
+
+
+    <TemplateColumn Context="votkinsk">
+        <a href="@($"votkinsks/edit?id={votkinsk.Id}")">Изменить</a> |
+        <a href="@($"votkinsks/delete?id={votkinsk.Id}")">Удалить</a>
+    </TemplateColumn>
+</QuickGrid>
+<Paginator State="pagination" />
+@code {
+    private KingStoreAppContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+    private string titleFilter = string.Empty;
+    private bool? soldFilter;
+
+    private IQueryable<Votkinsk> FilteredVotkinsk =>
+        context.Votkinsk
+            .Where(m => (string.IsNullOrEmpty(titleFilter) || m.Title!.Contains(titleFilter)) &&
+                        (soldFilter == true ? m.Sold == true : true));
+
+    static string FormatPrice(decimal price)
+    {
+        string formattedPrice = string.Format(CultureInfo.InvariantCulture, "{0:N0}", price);
+        formattedPrice = formattedPrice.Replace(",", " "); 
+        return formattedPrice;
+    }
+    public static string GetSymbol(bool value)
+    {
+        return value ? "✔️" : "❌";
+    }
+
+    private PaginationState pagination = new PaginationState { ItemsPerPage = 10 };
+}

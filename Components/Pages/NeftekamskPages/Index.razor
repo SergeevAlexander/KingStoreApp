@@ -1,0 +1,43 @@
+﻿@page "/neftekamsks"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using KingStoreApp.Models
+@using KingStoreApp.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="neftekamsks/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Neftekamsk">
+    <PropertyColumn Property="neftekamsk => neftekamsk.Title" />
+    <PropertyColumn Property="neftekamsk => neftekamsk.Memory" />
+    <PropertyColumn Property="neftekamsk => neftekamsk.Color" />
+    <PropertyColumn Property="neftekamsk => neftekamsk.Price" />
+    <PropertyColumn Property="neftekamsk => neftekamsk.Sold" />
+    <PropertyColumn Property="neftekamsk => neftekamsk.ReleaseDate" />
+    <PropertyColumn Property="neftekamsk => neftekamsk.SoldDate" />
+    <PropertyColumn Property="neftekamsk => neftekamsk.LineCode" />
+
+    <TemplateColumn Context="neftekamsk">
+        <a href="@($"neftekamsks/edit?id={neftekamsk.Id}")">Edit</a> |
+        <a href="@($"neftekamsks/details?id={neftekamsk.Id}")">Details</a> |
+        <a href="@($"neftekamsks/delete?id={neftekamsk.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private KingStoreAppContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

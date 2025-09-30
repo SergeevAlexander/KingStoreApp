@@ -1,0 +1,52 @@
+﻿@page "/sarapuls/details"
+@using Microsoft.EntityFrameworkCore
+@using KingStoreApp.Models
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Sarapul</h2>
+    <hr />
+    @if (sarapul is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@sarapul.Title</dd>
+            <dt class="col-sm-2">Memory</dt>
+            <dd class="col-sm-10">@sarapul.Memory</dd>
+            <dt class="col-sm-2">Color</dt>
+            <dd class="col-sm-10">@sarapul.Color</dd>
+            <dt class="col-sm-2">Price</dt>
+            <dd class="col-sm-10">@sarapul.Price</dd>
+        </dl>
+        <div>
+            <a href="@($"/sarapuls/edit?id={sarapul.Id}")">Edit</a> |
+            <a href="@($"/sarapuls")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Sarapul? sarapul;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        sarapul = await context.Sarapul.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (sarapul is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

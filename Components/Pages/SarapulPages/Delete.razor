@@ -1,0 +1,67 @@
+﻿@page "/sarapuls/delete"
+@using Microsoft.EntityFrameworkCore
+@using KingStoreApp.Models
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Delete</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Are you sure you want to delete this?</p>
+<div>
+    <h2>Sarapul</h2>
+    <hr />
+    @if (sarapul is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@sarapul.Title</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Memory</dt>
+            <dd class="col-sm-10">@sarapul.Memory</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Color</dt>
+            <dd class="col-sm-10">@sarapul.Color</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Price</dt>
+            <dd class="col-sm-10">@sarapul.Price</dd>
+        </dl>
+        <EditForm method="post" Model="sarapul" OnValidSubmit="DeleteSarapul" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(sarapul is null)">Delete</button> |
+            <a href="/sarapuls">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private Sarapul? sarapul;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        sarapul = await context.Sarapul.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (sarapul is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task DeleteSarapul()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Sarapul.Remove(sarapul!);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/sarapuls");
+    }
+}

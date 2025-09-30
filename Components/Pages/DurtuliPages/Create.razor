@@ -1,0 +1,79 @@
+﻿@page "/durtulis/create"
+@using Microsoft.EntityFrameworkCore
+@using KingStoreApp.Models
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Durtuli</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Durtuli" OnValidSubmit="AddDurtuli" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="title" class="form-label">Title:</label> 
+                <InputText id="title" @bind-Value="Durtuli.Title" class="form-control" /> 
+                <ValidationMessage For="() => Durtuli.Title" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="memory" class="form-label">Memory:</label> 
+                <InputText id="memory" @bind-Value="Durtuli.Memory" class="form-control" /> 
+                <ValidationMessage For="() => Durtuli.Memory" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="color" class="form-label">Color:</label> 
+                <InputText id="color" @bind-Value="Durtuli.Color" class="form-control" /> 
+                <ValidationMessage For="() => Durtuli.Color" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="price" class="form-label">Price:</label> 
+                <InputNumber id="price" @bind-Value="Durtuli.Price" class="form-control" /> 
+                <ValidationMessage For="() => Durtuli.Price" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="sold" class="form-label">Sold:</label> 
+                <InputCheckbox id="sold" @bind-Value="Durtuli.Sold" class="form-check-input" /> 
+                <ValidationMessage For="() => Durtuli.Sold" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="releasedate" class="form-label">ReleaseDate:</label> 
+                <InputDate id="releasedate" @bind-Value="Durtuli.ReleaseDate" class="form-control" /> 
+                <ValidationMessage For="() => Durtuli.ReleaseDate" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="solddate" class="form-label">SoldDate:</label> 
+                <InputDate id="solddate" @bind-Value="Durtuli.SoldDate" class="form-control" /> 
+                <ValidationMessage For="() => Durtuli.SoldDate" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="linecode" class="form-label">LineCode:</label> 
+                <InputText id="linecode" @bind-Value="Durtuli.LineCode" class="form-control" /> 
+                <ValidationMessage For="() => Durtuli.LineCode" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/durtulis">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Durtuli Durtuli { get; set; } = new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddDurtuli()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Durtuli.Add(Durtuli);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/durtulis");
+    }
+}

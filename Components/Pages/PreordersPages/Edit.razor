@@ -1,0 +1,129 @@
+﻿@page "/preorders/edit"
+@using Microsoft.EntityFrameworkCore
+@using KingStoreApp.Models
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Preorders</h2>
+<hr />
+@if (Preorders is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Preorders" OnValidSubmit="UpdatePreorders" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Preorders.Id" value="@Preorders.Id" />
+                <div class="mb-3">
+                    <label for="title" class="form-label">Title:</label>
+                    <InputText id="title" @bind-Value="Preorders.Title" class="form-control" />
+                    <ValidationMessage For="() => Preorders.Title" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="memory" class="form-label">Memory:</label>
+                    <InputText id="memory" @bind-Value="Preorders.Memory" class="form-control" />
+                    <ValidationMessage For="() => Preorders.Memory" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="color" class="form-label">Color:</label>
+                    <InputText id="color" @bind-Value="Preorders.Color" class="form-control" />
+                    <ValidationMessage For="() => Preorders.Color" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="price" class="form-label">Price:</label>
+                    <InputNumber id="price" @bind-Value="Preorders.Price" class="form-control" />
+                    <ValidationMessage For="() => Preorders.Price" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="wherefrom" class="form-label">WhereFrom:</label>
+                    <InputText id="wherefrom" @bind-Value="Preorders.WhereFrom" class="form-control" />
+                    <ValidationMessage For="() => Preorders.WhereFrom" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="where" class="form-label">Where:</label>
+                    <InputText id="where" @bind-Value="Preorders.Where" class="form-control" />
+                    <ValidationMessage For="() => Preorders.Where" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="releasedate" class="form-label">ReleaseDate:</label>
+                    <InputDate id="releasedate" @bind-Value="Preorders.ReleaseDate" class="form-control" />
+                    <ValidationMessage For="() => Preorders.ReleaseDate" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="arrivaldate" class="form-label">ArrivalDate:</label>
+                    <InputDate id="arrivaldate" @bind-Value="Preorders.ArrivalDate" class="form-control" />
+                    <ValidationMessage For="() => Preorders.ArrivalDate" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="linecode" class="form-label">LineCode:</label>
+                    <InputText id="linecode" @bind-Value="Preorders.LineCode" class="form-control" />
+                    <ValidationMessage For="() => Preorders.LineCode" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/preorders">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private Preorders? Preorders { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Preorders ??= await context.Preorders.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (Preorders is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdatePreorders()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Preorders!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!PreordersExists(Preorders!.Id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/preorders");
+    }
+
+    private bool PreordersExists(int id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Preorders.Any(e => e.Id == id);
+    }
+}

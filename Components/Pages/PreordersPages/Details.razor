@@ -1,0 +1,62 @@
+﻿@page "/preorders/details"
+@using Microsoft.EntityFrameworkCore
+@using KingStoreApp.Models
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Preorders</h2>
+    <hr />
+    @if (preorders is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@preorders.Title</dd>
+            <dt class="col-sm-2">Memory</dt>
+            <dd class="col-sm-10">@preorders.Memory</dd>
+            <dt class="col-sm-2">Color</dt>
+            <dd class="col-sm-10">@preorders.Color</dd>
+            <dt class="col-sm-2">Price</dt>
+            <dd class="col-sm-10">@preorders.Price</dd>
+            <dt class="col-sm-2">WhereFrom</dt>
+            <dd class="col-sm-10">@preorders.WhereFrom</dd>
+            <dt class="col-sm-2">Where</dt>
+            <dd class="col-sm-10">@preorders.Where</dd>
+            <dt class="col-sm-2">ReleaseDate</dt>
+            <dd class="col-sm-10">@preorders.ReleaseDate</dd>
+            <dt class="col-sm-2">ArrivalDate</dt>
+            <dd class="col-sm-10">@preorders.ArrivalDate</dd>
+            <dt class="col-sm-2">LineCode</dt>
+            <dd class="col-sm-10">@preorders.LineCode</dd>
+        </dl>
+        <div>
+            <a href="@($"/preorders/edit?id={preorders.Id}")">Edit</a> |
+            <a href="@($"/preorders")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Preorders? preorders;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        preorders = await context.Preorders.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (preorders is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

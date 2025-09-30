@@ -1,0 +1,83 @@
+﻿@page "/neftekamsks/delete"
+@using Microsoft.EntityFrameworkCore
+@using KingStoreApp.Models
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Delete</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Are you sure you want to delete this?</p>
+<div>
+    <h2>Neftekamsk</h2>
+    <hr />
+    @if (neftekamsk is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@neftekamsk.Title</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Memory</dt>
+            <dd class="col-sm-10">@neftekamsk.Memory</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Color</dt>
+            <dd class="col-sm-10">@neftekamsk.Color</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Price</dt>
+            <dd class="col-sm-10">@neftekamsk.Price</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Sold</dt>
+            <dd class="col-sm-10">@neftekamsk.Sold</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">ReleaseDate</dt>
+            <dd class="col-sm-10">@neftekamsk.ReleaseDate</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">SoldDate</dt>
+            <dd class="col-sm-10">@neftekamsk.SoldDate</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">LineCode</dt>
+            <dd class="col-sm-10">@neftekamsk.LineCode</dd>
+        </dl>
+        <EditForm method="post" Model="neftekamsk" OnValidSubmit="DeleteNeftekamsk" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(neftekamsk is null)">Delete</button> |
+            <a href="/neftekamsks">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private Neftekamsk? neftekamsk;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        neftekamsk = await context.Neftekamsk.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (neftekamsk is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task DeleteNeftekamsk()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Neftekamsk.Remove(neftekamsk!);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/neftekamsks");
+    }
+}

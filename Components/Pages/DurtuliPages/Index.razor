@@ -1,0 +1,43 @@
+﻿@page "/durtulis"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using KingStoreApp.Models
+@using KingStoreApp.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="durtulis/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Durtuli">
+    <PropertyColumn Property="durtuli => durtuli.Title" />
+    <PropertyColumn Property="durtuli => durtuli.Memory" />
+    <PropertyColumn Property="durtuli => durtuli.Color" />
+    <PropertyColumn Property="durtuli => durtuli.Price" />
+    <PropertyColumn Property="durtuli => durtuli.Sold" />
+    <PropertyColumn Property="durtuli => durtuli.ReleaseDate" />
+    <PropertyColumn Property="durtuli => durtuli.SoldDate" />
+    <PropertyColumn Property="durtuli => durtuli.LineCode" />
+
+    <TemplateColumn Context="durtuli">
+        <a href="@($"durtulis/edit?id={durtuli.Id}")">Edit</a> |
+        <a href="@($"durtulis/details?id={durtuli.Id}")">Details</a> |
+        <a href="@($"durtulis/delete?id={durtuli.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private KingStoreAppContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

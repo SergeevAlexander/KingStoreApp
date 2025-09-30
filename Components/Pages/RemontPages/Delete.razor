@@ -1,0 +1,83 @@
+﻿@page "/remonts/delete"
+@using Microsoft.EntityFrameworkCore
+@using KingStoreApp.Models
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Delete</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Are you sure you want to delete this?</p>
+<div>
+    <h2>Remont</h2>
+    <hr />
+    @if (remont is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@remont.Title</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Memory</dt>
+            <dd class="col-sm-10">@remont.Memory</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Color</dt>
+            <dd class="col-sm-10">@remont.Color</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Price</dt>
+            <dd class="col-sm-10">@remont.Price</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Ready</dt>
+            <dd class="col-sm-10">@remont.Ready</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">ReleaseRemontDate</dt>
+            <dd class="col-sm-10">@remont.ReleaseRemontDate</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">LastRemontDate</dt>
+            <dd class="col-sm-10">@remont.LastRemontDate</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">LineCode</dt>
+            <dd class="col-sm-10">@remont.LineCode</dd>
+        </dl>
+        <EditForm method="post" Model="remont" OnValidSubmit="DeleteRemont" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(remont is null)">Delete</button> |
+            <a href="/remonts">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private Remont? remont;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        remont = await context.Remont.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (remont is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task DeleteRemont()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Remont.Remove(remont!);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/remonts");
+    }
+}

@@ -1,0 +1,58 @@
+﻿@page "/votkinsks/details"
+@using Microsoft.EntityFrameworkCore
+@using KingStoreApp.Models
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Votkinsk</h2>
+    <hr />
+    @if (votkinsk is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@votkinsk.Title</dd>
+            <dt class="col-sm-2">Memory</dt>
+            <dd class="col-sm-10">@votkinsk.Memory</dd>
+            <dt class="col-sm-2">Color</dt>
+            <dd class="col-sm-10">@votkinsk.Color</dd>
+            <dt class="col-sm-2">Price</dt>
+            <dd class="col-sm-10">@votkinsk.Price</dd>
+            <dt class="col-sm-2">Sold</dt>
+            <dd class="col-sm-10">@votkinsk.Sold</dd>
+            <dt class="col-sm-2">ReleaseDate</dt>
+            <dd class="col-sm-10">@votkinsk.ReleaseDate</dd>
+
+
+        </dl>
+        <div>
+            <a href="@($"/votkinsks/edit?id={votkinsk.Id}")">Edit</a> |
+            <a href="@($"/votkinsks")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Votkinsk? votkinsk;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        votkinsk = await context.Votkinsk.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (votkinsk is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

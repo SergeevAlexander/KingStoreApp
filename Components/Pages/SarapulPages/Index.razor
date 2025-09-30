@@ -1,0 +1,50 @@
+﻿@page "/sarapuls"
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using KingStoreApp.Models
+@using KingStoreApp.Data
+@using System.Globalization;
+@implements IAsyncDisposable
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="sarapuls/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Sarapul">
+    <PropertyColumn Property="sarapul => sarapul.Title" />
+    <PropertyColumn Property="sarapul => sarapul.Memory" />
+    <PropertyColumn Property="sarapul => sarapul.Color" />
+    <PropertyColumn Property="sarapul => FormatPrice(sarapul.Price)" />
+    <PropertyColumn Property="sarapul => sarapul.Sold" />
+
+
+    <TemplateColumn Context="sarapul">
+        <a href="@($"sarapuls/edit?id={sarapul.Id}")">Edit</a> |
+        <a href="@($"sarapuls/details?id={sarapul.Id}")">Details</a> |
+        <a href="@($"sarapuls/delete?id={sarapul.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private KingStoreAppContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+
+    static string FormatPrice(decimal price)
+    {
+        // Форматируем цену с пробелами, убираем десятичную часть
+        string formattedPrice = string.Format(CultureInfo.InvariantCulture, "{0:N0}", price);
+        formattedPrice = formattedPrice.Replace(",", " "); // Заменяем запятые на пробелы
+        return formattedPrice;
+    }
+}

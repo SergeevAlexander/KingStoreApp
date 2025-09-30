@@ -1,0 +1,79 @@
+﻿@page "/user-roles"
+@inject UserService UserService
+
+<h3>Пользователи и их роли</h3>
+
+@if (usersWithRoles == null)
+{
+    <p><em>Загрузка...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Email</th>
+                <th>Имя пользователя</th>
+                <th>Роли</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var userWithRole in usersWithRoles)
+            {
+                <tr>
+                    <td>@userWithRole.User.Email</td>
+                    <td>@userWithRole.User.UserName</td>
+                    <td>
+                        <select @bind="userWithRole.SelectedRole">
+                            <option value="">-- Выберите роль --</option>
+                            @foreach (var role in availableRoles)
+                            {
+                                <option value="@role">@role</option>
+                            }
+                        </select>
+                    </td>
+                    <td>
+                        <button @onclick="() => ConfirmRoleChange(userWithRole)">Подтвердить</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<UserWithRoles> usersWithRoles;
+    private List<string> availableRoles = new List<string> { "Продавец ", "Администратор" }; // Пример доступных ролей
+
+    protected override async Task OnInitializedAsync()
+    {
+        usersWithRoles = await UserService.GetUsersWithRolesAsync();
+
+        // Инициализация выбранной роли для каждого пользователя
+        foreach (var user in usersWithRoles)
+        {
+            user.SelectedRole = user.Roles.FirstOrDefault(); // Установите первую роль как выбранную по умолчанию
+        }
+    }
+
+    private async Task ConfirmRoleChange(UserWithRoles userWithRole)
+    {
+        var selectedRole = userWithRole.SelectedRole;
+
+        // Удаляем все текущие роли
+        foreach (var role in userWithRole.Roles)
+        {
+            await UserService.RemoveFromRoleAsync(userWithRole.User, role);
+        }
+
+        // Добавляем новую роль
+        if (!string.IsNullOrEmpty(selectedRole))
+        {
+            await UserService.AddToRoleAsync(userWithRole.User, selectedRole);
+        }
+
+        // Обновите список пользователей и их ролей
+        usersWithRoles = await UserService.GetUsersWithRolesAsync();
+    }
+}

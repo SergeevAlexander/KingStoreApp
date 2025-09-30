@@ -1,0 +1,124 @@
+﻿@page "/neftekamsks/edit"
+@using Microsoft.EntityFrameworkCore
+@using KingStoreApp.Models
+@inject IDbContextFactory<KingStoreApp.Data.KingStoreAppContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Neftekamsk</h2>
+<hr />
+@if (Neftekamsk is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Neftekamsk" OnValidSubmit="UpdateNeftekamsk" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Neftekamsk.Id" value="@Neftekamsk.Id" />
+                <div class="mb-3">
+                    <label for="title" class="form-label">Title:</label>
+                    <InputText id="title" @bind-Value="Neftekamsk.Title" class="form-control" />
+                    <ValidationMessage For="() => Neftekamsk.Title" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="memory" class="form-label">Memory:</label>
+                    <InputText id="memory" @bind-Value="Neftekamsk.Memory" class="form-control" />
+                    <ValidationMessage For="() => Neftekamsk.Memory" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="color" class="form-label">Color:</label>
+                    <InputText id="color" @bind-Value="Neftekamsk.Color" class="form-control" />
+                    <ValidationMessage For="() => Neftekamsk.Color" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="price" class="form-label">Price:</label>
+                    <InputNumber id="price" @bind-Value="Neftekamsk.Price" class="form-control" />
+                    <ValidationMessage For="() => Neftekamsk.Price" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="sold" class="form-label">Sold:</label>
+                    <InputCheckbox id="sold" @bind-Value="Neftekamsk.Sold" class="form-check-input" />
+                    <ValidationMessage For="() => Neftekamsk.Sold" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="releasedate" class="form-label">ReleaseDate:</label>
+                    <InputDate id="releasedate" @bind-Value="Neftekamsk.ReleaseDate" class="form-control" />
+                    <ValidationMessage For="() => Neftekamsk.ReleaseDate" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="solddate" class="form-label">SoldDate:</label>
+                    <InputDate id="solddate" @bind-Value="Neftekamsk.SoldDate" class="form-control" />
+                    <ValidationMessage For="() => Neftekamsk.SoldDate" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="linecode" class="form-label">LineCode:</label>
+                    <InputText id="linecode" @bind-Value="Neftekamsk.LineCode" class="form-control" />
+                    <ValidationMessage For="() => Neftekamsk.LineCode" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/neftekamsks">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private Neftekamsk? Neftekamsk { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        Neftekamsk ??= await context.Neftekamsk.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (Neftekamsk is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateNeftekamsk()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Neftekamsk!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!NeftekamskExists(Neftekamsk!.Id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/neftekamsks");
+    }
+
+    private bool NeftekamskExists(int id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Neftekamsk.Any(e => e.Id == id);
+    }
+}
